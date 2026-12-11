@@ -13,9 +13,9 @@ export interface BookingCardProps {
   request: BookingRequest;
   /** The DJ who applied — supplies the email and phone number. */
   dj: DjProfile;
-  /** Placeholder for the accept decision; logic lands in a later iteration. */
+  /** Called when the promoter accepts this pending request. */
   onAccept?: (request: BookingRequest) => void;
-  /** Placeholder for the decline decision; logic lands in a later iteration. */
+  /** Called when the promoter declines this pending request. */
   onDecline?: (request: BookingRequest) => void;
 }
 
@@ -66,7 +66,8 @@ const MONTHS = [
 // Formats an ISO date such as "2026-12-18" as "Fri, 18 Dec 2026".
 // Hand-rolled instead of toLocaleDateString so output is identical on
 // Hermes (native) and browsers (web) without relying on full ICU data.
-function formatEventDate(isoDate: string): string {
+// Exported so the confirmed bookings screen can reuse the same format.
+export function formatEventDate(isoDate: string): string {
   const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!parts) return isoDate;
   const year = Number(parts[1]);
