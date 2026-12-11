@@ -39,3 +39,15 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## GigSync Project Scope
+
+GigSync is a DJ booking and event management app for the TECH 3620 hackathon. This work focuses exclusively on the **promoter** experience.
+
+- **Homepage** (`src/app/index.tsx`): Promote button navigates to the promoter dashboard; the Book button is disabled and labeled "Coming Soon".
+- **Promoter dashboard** (`src/app/dashboard.tsx`): links to Create Event, My Events, Booking Inbox, and Confirmed Bookings.
+- **Routes**: Create Event `/events/create`, My Events `/events`, Booking Inbox `/bookings/inbox`, Confirmed Bookings `/bookings/confirmed`.
+- **Theme**: shared dark background with purple accents in `src/constants/theme.ts`; reusable button and navigation card components live in `src/components/`.
+- **Ownership**: event management and booking management screens are owned by other teammates. Do not overwrite their implementations; placeholder screens are only created when a route does not already exist.
+- **Constraints**: no backend, no authentication, and no unnecessary dependencies. Keep everything compatible with both web and mobile.
+- Run `npx tsc --noEmit` before declaring work done.
