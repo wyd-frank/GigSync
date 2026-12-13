@@ -1,9 +1,11 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
   type ReactNode,
 } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { sampleBookingRequests, sampleEvents } from "@/data/sample-data";
 import type {
@@ -18,6 +20,10 @@ import type {
 } from "@/types/gigsync";
 
 const GigSyncContext = createContext<GigSyncContextValue | null>(null);
+
+// Storage key for the persisted app state. Bump the suffix if the shape of
+// GigSyncState changes so stale payloads are ignored instead of crashing.
+const STORAGE_KEY = "gigsync-state-v1";
 
 let idCounter = 0;
 
@@ -35,6 +41,46 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
     events: sampleEvents,
     bookingRequests: sampleBookingRequests,
   });
+  const [hydrated, setHydrated] = useState(false);
+
+  // Restore the last saved state once on mount so booking decisions (and
+  // event changes) survive a refresh. Unreadable or missing storage simply
+  // keeps the sample data.
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        if (cancelled || raw === null) return;
+
+        const parsed = JSON.parse(raw) as Partial<GigSyncState>;
+        if (Array.isArray(parsed.events) && Array.isArray(parsed.bookingRequests)) {
+          setState({
+            events: parsed.events,
+            bookingRequests: parsed.bookingRequests,
+          });
+        }
+      } catch {
+        // Fall back to sample data when storage is empty or corrupt.
+      } finally {
+        if (!cancelled) setHydrated(true);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Save every state change after hydration. Skipping writes until the
+  // initial read finishes prevents sample data from clobbering saved state.
+  useEffect(() => {
+    if (!hydrated) return;
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {
+      // Persistence is best-effort; ignore quota or serialization failures.
+    });
+  }, [hydrated, state]);
 
   const addEvent = (input: AddEventInput): GigEvent => {
     const event: GigEvent = {
