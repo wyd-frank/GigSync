@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -43,6 +44,15 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
   });
   const [hydrated, setHydrated] = useState(false);
 
+  // Mutations read from a ref instead of the render closure so back-to-back
+  // actions (for example two rapid accepts) always build on the latest state.
+  const stateRef = useRef(state);
+
+  const commitState = (next: GigSyncState) => {
+    stateRef.current = next;
+    setState(next);
+  };
+
   // Restore the last saved state once on mount so booking decisions (and
   // event changes) survive a refresh. Unreadable or missing storage simply
   // keeps the sample data.
@@ -56,10 +66,13 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
 
         const parsed = JSON.parse(raw) as Partial<GigSyncState>;
         if (Array.isArray(parsed.events) && Array.isArray(parsed.bookingRequests)) {
-          setState({
+          const restored: GigSyncState = {
             events: parsed.events,
             bookingRequests: parsed.bookingRequests,
-          });
+          };
+
+          stateRef.current = restored;
+          setState(restored);
         }
       } catch {
         // Fall back to sample data when storage is empty or corrupt.
@@ -89,10 +102,11 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
       status: "available",
     };
 
-    setState((prev) => ({
-      ...prev,
-      events: [...prev.events, event],
-    }));
+    const current = stateRef.current;
+    commitState({
+      ...current,
+      events: [...current.events, event],
+    });
 
     return event;
   };
@@ -101,31 +115,35 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
     id: string,
     updates: UpdateEventInput,
   ): MutationResult => {
-    if (!state.events.some((event) => event.id === id)) {
+    const current = stateRef.current;
+
+    if (!current.events.some((event) => event.id === id)) {
       return { ok: false, reason: "Event not found." };
     }
 
-    setState((prev) => ({
-      ...prev,
-      events: prev.events.map((event) =>
+    commitState({
+      ...current,
+      events: current.events.map((event) =>
         event.id === id ? { ...event, ...updates } : event,
       ),
-    }));
+    });
 
     return { ok: true };
   };
 
   const deleteEvent = (id: string): MutationResult => {
-    if (!state.events.some((event) => event.id === id)) {
+    const current = stateRef.current;
+
+    if (!current.events.some((event) => event.id === id)) {
       return { ok: false, reason: "Event not found." };
     }
 
-    setState((prev) => ({
-      events: prev.events.filter((event) => event.id !== id),
-      bookingRequests: prev.bookingRequests.filter(
+    commitState({
+      events: current.events.filter((event) => event.id !== id),
+      bookingRequests: current.bookingRequests.filter(
         (request) => request.eventId !== id,
       ),
-    }));
+    });
 
     return { ok: true };
   };
@@ -133,7 +151,8 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
   const addBookingRequest = (
     input: AddBookingRequestInput,
   ): MutationResult => {
-    const event = state.events.find((item) => item.id === input.eventId);
+    const current = stateRef.current;
+    const event = current.events.find((item) => item.id === input.eventId);
 
     if (!event) {
       return { ok: false, reason: "Event not found." };
@@ -143,7 +162,7 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
       return { ok: false, reason: "This event already has a confirmed DJ." };
     }
 
-    const hasApplied = state.bookingRequests.some(
+    const hasApplied = current.bookingRequests.some(
       (request) =>
         request.eventId === input.eventId && request.djId === input.djId,
     );
@@ -161,16 +180,17 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
       status: "pending",
     };
 
-    setState((prev) => ({
-      ...prev,
-      bookingRequests: [...prev.bookingRequests, request],
-    }));
+    commitState({
+      ...current,
+      bookingRequests: [...current.bookingRequests, request],
+    });
 
     return { ok: true };
   };
 
   const acceptBookingRequest = (id: string): MutationResult => {
-    const request = state.bookingRequests.find((item) => item.id === id);
+    const current = stateRef.current;
+    const request = current.bookingRequests.find((item) => item.id === id);
 
     if (!request) {
       return { ok: false, reason: "Booking request not found." };
@@ -180,7 +200,7 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
       return { ok: false, reason: "Only pending requests can be accepted." };
     }
 
-    const event = state.events.find((item) => item.id === request.eventId);
+    const event = current.events.find((item) => item.id === request.eventId);
 
     if (!event) {
       return { ok: false, reason: "Associated event not found." };
@@ -190,11 +210,11 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
       return { ok: false, reason: "This event already has a confirmed DJ." };
     }
 
-    setState((prev) => ({
-      events: prev.events.map((item) =>
+    commitState({
+      events: current.events.map((item) =>
         item.id === event.id ? { ...item, status: "booked" as const } : item,
       ),
-      bookingRequests: prev.bookingRequests.map((item) => {
+      bookingRequests: current.bookingRequests.map((item) => {
         if (item.eventId !== event.id) {
           return item;
         }
@@ -209,13 +229,14 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
 
         return item;
       }),
-    }));
+    });
 
     return { ok: true };
   };
 
   const declineBookingRequest = (id: string): MutationResult => {
-    const request = state.bookingRequests.find((item) => item.id === id);
+    const current = stateRef.current;
+    const request = current.bookingRequests.find((item) => item.id === id);
 
     if (!request) {
       return { ok: false, reason: "Booking request not found." };
@@ -225,12 +246,12 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
       return { ok: false, reason: "Only pending requests can be declined." };
     }
 
-    setState((prev) => ({
-      ...prev,
-      bookingRequests: prev.bookingRequests.map((item) =>
+    commitState({
+      ...current,
+      bookingRequests: current.bookingRequests.map((item) =>
         item.id === id ? { ...item, status: "declined" as const } : item,
       ),
-    }));
+    });
 
     return { ok: true };
   };
@@ -238,7 +259,7 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
   // Restore the original demo state. The persistence effect above writes the
   // fresh sample data back to storage on the next render.
   const resetDemoData = () => {
-    setState({
+    commitState({
       events: sampleEvents.map((event) => ({ ...event })),
       bookingRequests: sampleBookingRequests.map((request) => ({ ...request })),
     });

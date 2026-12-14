@@ -1,4 +1,5 @@
 import { router, Stack } from "expo-router";
+import { useRef } from "react";
 import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -9,10 +10,17 @@ import type { EventFormValues } from "@/utils/events";
 
 export default function CreateEventScreen() {
   const { addEvent } = useGigSync();
+  const submittedRef = useRef(false);
 
   const handleSubmit = (values: EventFormValues) => {
+    if (submittedRef.current) return;
+    submittedRef.current = true;
+
     addEvent(values);
-    router.replace({ pathname: "/events", params: { notice: "created" } });
+    router.dismissTo({
+      pathname: "/events",
+      params: { notice: "created", noticeAt: String(Date.now()) },
+    });
   };
 
   const handleCancel = () => {

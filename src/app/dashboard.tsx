@@ -118,6 +118,7 @@ export default function DashboardScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="View all events"
+                hitSlop={8}
                 onPress={() => router.push("/events")}
                 style={({ pressed }) => pressed && styles.pressed}
               >
@@ -186,6 +187,7 @@ export default function DashboardScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Open booking inbox"
+                hitSlop={8}
                 onPress={() => router.push("/bookings/inbox")}
                 style={({ pressed }) => pressed && styles.pressed}
               >

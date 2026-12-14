@@ -21,7 +21,10 @@ import type { GigEvent } from "@/types/gigsync";
 type ToastState = { message: string; tone: FeedbackTone };
 
 export default function MyEventsScreen() {
-  const { notice } = useLocalSearchParams<{ notice?: string }>();
+  const { notice, noticeAt } = useLocalSearchParams<{
+    notice?: string;
+    noticeAt?: string;
+  }>();
   const { events, bookingRequests, deleteEvent, addBookingRequest } =
     useGigSync();
   const [pendingDelete, setPendingDelete] = useState<GigEvent | null>(null);
@@ -39,7 +42,7 @@ export default function MyEventsScreen() {
     } else if (notice === "updated") {
       setToast({ message: "Event updated.", tone: "success" });
     }
-  }, [notice]);
+  }, [notice, noticeAt]);
 
   const confirmedDjByEvent = new Map<string, string>();
   for (const request of bookingRequests) {

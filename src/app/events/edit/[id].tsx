@@ -26,7 +26,10 @@ export default function EditEventScreen() {
       return;
     }
 
-    router.replace({ pathname: "/events", params: { notice: "updated" } });
+    router.dismissTo({
+      pathname: "/events",
+      params: { notice: "updated", noticeAt: String(Date.now()) },
+    });
   };
 
   const handleCancel = () => {

@@ -179,7 +179,7 @@ export function EventForm({
             label="Date"
             value={values.date}
             onChangeText={updateField("date")}
-            placeholder="2026-01-17"
+            placeholder="2027-01-16"
             error={errors.date}
             helper="YYYY-MM-DD"
             autoCapitalize="none"
