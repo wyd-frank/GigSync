@@ -235,11 +235,22 @@ export function GigSyncProvider({ children }: GigSyncProviderProps) {
     return { ok: true };
   };
 
+  // Restore the original demo state. The persistence effect above writes the
+  // fresh sample data back to storage on the next render.
+  const resetDemoData = () => {
+    setState({
+      events: sampleEvents.map((event) => ({ ...event })),
+      bookingRequests: sampleBookingRequests.map((request) => ({ ...request })),
+    });
+  };
+
   return (
     <GigSyncContext.Provider
       value={{
         events: state.events,
         bookingRequests: state.bookingRequests,
+        isHydrated: hydrated,
+        resetDemoData,
         addEvent,
         updateEvent,
         deleteEvent,

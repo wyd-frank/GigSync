@@ -1,8 +1,9 @@
 import { DarkTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
-import { colors } from "@/constants/theme";
-import { GigSyncProvider } from "@/context/gigsync-context";
+import { colors, spacing } from "@/constants/theme";
+import { GigSyncProvider, useGigSync } from "@/context/gigsync-context";
 
 const navigationTheme = {
   ...DarkTheme,
@@ -17,22 +18,56 @@ const navigationTheme = {
   },
 };
 
+function RootNavigator() {
+  const { isHydrated } = useGigSync();
+
+  // Wait for the saved state to load so screens never render or edit sample
+  // data before AsyncStorage hydration completes.
+  if (!isHydrated) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={styles.loadingText}>Loading GigSync…</Text>
+      </View>
+    );
+  }
+
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.text,
+        headerTitleStyle: { color: colors.text },
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   return (
     <GigSyncProvider>
       <ThemeProvider value={navigationTheme}>
         <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: colors.background },
-            headerTintColor: colors.text,
-            headerTitleStyle: { color: colors.text },
-            contentStyle: { backgroundColor: colors.background },
-          }}
-        >
-          <Stack.Screen name="index" options={{ headerShown: false }} />
-        </Stack>
+        <RootNavigator />
       </ThemeProvider>
     </GigSyncProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.md,
+    backgroundColor: colors.background,
+  },
+  loadingText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.textSecondary,
+  },
+});

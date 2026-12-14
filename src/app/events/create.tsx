@@ -12,7 +12,7 @@ export default function CreateEventScreen() {
 
   const handleSubmit = (values: EventFormValues) => {
     addEvent(values);
-    router.replace("/events");
+    router.replace({ pathname: "/events", params: { notice: "created" } });
   };
 
   const handleCancel = () => {

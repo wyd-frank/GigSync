@@ -4,6 +4,10 @@ import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
 
 import { BookingCard, bookingStatusLabel } from "@/components/BookingCard";
+import {
+  FeedbackToast,
+  type FeedbackTone,
+} from "@/components/feedback-banner";
 import { useGigSync } from "@/context/gigsync-context";
 import type { BookingRequest as SharedBookingRequest } from "@/types/gigsync";
 import type {
@@ -85,6 +89,10 @@ export default function BookingInboxScreen() {
     declineBookingRequest,
   } = useGigSync();
   const [filter, setFilter] = useState<BookingFilter>("all");
+  const [toast, setToast] = useState<{
+    message: string;
+    tone: FeedbackTone;
+  } | null>(null);
 
   const eventById = new Map(events.map((event) => [event.id, event]));
   const cards = bookingRequests.map((request) =>
@@ -108,10 +116,26 @@ export default function BookingInboxScreen() {
   const hasAnyRequests = cards.length > 0;
 
   const handleAccept = (request: BookingRequest) => {
-    acceptBookingRequest(request.id);
+    const result = acceptBookingRequest(request.id);
+    setToast(
+      result.ok
+        ? {
+            tone: "success",
+            message: `${request.djName} confirmed for ${request.eventTitle}.`,
+          }
+        : { tone: "error", message: result.reason },
+    );
   };
   const handleDecline = (request: BookingRequest) => {
-    declineBookingRequest(request.id);
+    const result = declineBookingRequest(request.id);
+    setToast(
+      result.ok
+        ? {
+            tone: "info",
+            message: `Declined ${request.djName} for ${request.eventTitle}.`,
+          }
+        : { tone: "error", message: result.reason },
+    );
   };
 
   return (
@@ -203,6 +227,12 @@ export default function BookingInboxScreen() {
           )}
         </View>
       </ScrollView>
+
+      <FeedbackToast
+        message={toast?.message ?? null}
+        tone={toast?.tone}
+        onDismiss={() => setToast(null)}
+      />
     </View>
   );
 }

@@ -26,7 +26,7 @@ export default function EditEventScreen() {
       return;
     }
 
-    router.replace("/events");
+    router.replace({ pathname: "/events", params: { notice: "updated" } });
   };
 
   const handleCancel = () => {

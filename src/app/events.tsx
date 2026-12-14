@@ -1,20 +1,45 @@
-import { router, Stack } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppButton } from "@/components/app-button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { DjPickerDialog } from "@/components/dj-picker-dialog";
 import { EventCard } from "@/components/event-card";
+import {
+  FeedbackBanner,
+  FeedbackToast,
+  type FeedbackTone,
+} from "@/components/feedback-banner";
 import { colors, maxContentWidth, radius, spacing } from "@/constants/theme";
 import { useGigSync } from "@/context/gigsync-context";
+import type { DjProfile } from "@/types/booking";
 import type { GigEvent } from "@/types/gigsync";
 
+type ToastState = { message: string; tone: FeedbackTone };
+
 export default function MyEventsScreen() {
-  const { events, bookingRequests, deleteEvent } = useGigSync();
+  const { notice } = useLocalSearchParams<{ notice?: string }>();
+  const { events, bookingRequests, deleteEvent, addBookingRequest } =
+    useGigSync();
   const [pendingDelete, setPendingDelete] = useState<GigEvent | null>(null);
+  const [pickerEvent, setPickerEvent] = useState<GigEvent | null>(null);
+  const [pickerError, setPickerError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+
+  useEffect(() => {
+    if (notice === "created") {
+      setToast({
+        message: "Event published. Track requests in your booking inbox.",
+        tone: "success",
+      });
+    } else if (notice === "updated") {
+      setToast({ message: "Event updated.", tone: "success" });
+    }
+  }, [notice]);
 
   const confirmedDjByEvent = new Map<string, string>();
   for (const request of bookingRequests) {
@@ -37,10 +62,59 @@ export default function MyEventsScreen() {
   const handleConfirmDelete = () => {
     if (!pendingDelete) return;
 
+    const deletedTitle = pendingDelete.title;
     const result = deleteEvent(pendingDelete.id);
     setActionError(result.ok ? null : result.reason);
     setPendingDelete(null);
+
+    if (result.ok) {
+      if (pickerEvent?.id === pendingDelete.id) {
+        setPickerEvent(null);
+        setPickerError(null);
+      }
+      setToast({
+        message: `"${deletedTitle}" deleted.`,
+        tone: "success",
+      });
+    }
   };
+
+  const handleOpenPicker = (event: GigEvent) => {
+    setActionError(null);
+    setPickerError(null);
+    setPickerEvent(event);
+  };
+
+  const handleSelectDj = (dj: DjProfile) => {
+    if (!pickerEvent) return;
+
+    const result = addBookingRequest({
+      eventId: pickerEvent.id,
+      djId: dj.id,
+      djName: dj.name,
+      djGenre: dj.genres[0] ?? "",
+      djEmail: dj.email,
+      djPhone: dj.phone,
+    });
+
+    if (!result.ok) {
+      setPickerError(result.reason);
+      return;
+    }
+
+    setToast({
+      message: `${dj.name} submitted a demo request for "${pickerEvent.title}".`,
+      tone: "success",
+    });
+    setPickerEvent(null);
+    setPickerError(null);
+  };
+
+  const appliedDjIds = pickerEvent
+    ? bookingRequests
+        .filter((request) => request.eventId === pickerEvent.id)
+        .map((request) => request.djId)
+    : [];
 
   const deleteMessage = pendingDelete
     ? `Delete "${pendingDelete.title}"? This also removes ${pendingDeleteRequestCount} associated booking ${
@@ -72,9 +146,11 @@ export default function MyEventsScreen() {
           <AppButton label="Create Event" onPress={handleCreate} />
 
           {actionError ? (
-            <View style={styles.banner}>
-              <Text style={styles.bannerText}>{actionError}</Text>
-            </View>
+            <FeedbackBanner
+              tone="error"
+              message={actionError}
+              onDismiss={() => setActionError(null)}
+            />
           ) : null}
 
           {events.length === 0 ? (
@@ -97,12 +173,31 @@ export default function MyEventsScreen() {
                   confirmedDjName={confirmedDjByEvent.get(event.id) ?? null}
                   onEdit={() => handleEdit(event)}
                   onDelete={() => setPendingDelete(event)}
+                  onSimulate={() => handleOpenPicker(event)}
                 />
               ))}
             </View>
           )}
         </View>
       </ScrollView>
+
+      <DjPickerDialog
+        visible={pickerEvent !== null}
+        event={pickerEvent}
+        appliedDjIds={appliedDjIds}
+        error={pickerError}
+        onSelect={handleSelectDj}
+        onCancel={() => {
+          setPickerEvent(null);
+          setPickerError(null);
+        }}
+      />
+
+      <FeedbackToast
+        message={toast?.message ?? null}
+        tone={toast?.tone}
+        onDismiss={() => setToast(null)}
+      />
 
       <ConfirmDialog
         visible={pendingDelete !== null}
@@ -153,18 +248,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: colors.textSecondary,
-  },
-  banner: {
-    borderWidth: 1,
-    borderColor: "rgba(248, 113, 113, 0.45)",
-    backgroundColor: "rgba(248, 113, 113, 0.08)",
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  bannerText: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: "#F87171",
   },
   list: {
     marginTop: spacing.sm,

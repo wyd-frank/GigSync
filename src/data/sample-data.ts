@@ -6,7 +6,7 @@ export const sampleEvents: GigEvent[] = [
     title: "Aurora Rooftop Sessions",
     description:
       "An open-air house night with skyline views and a sunset warm-up set.",
-    date: "2026-01-17",
+    date: "2027-01-16",
     startTime: "20:00",
     endTime: "01:00",
     location: "Skyline Rooftop, Austin, TX",
@@ -21,7 +21,7 @@ export const sampleEvents: GigEvent[] = [
     title: "Neon Warehouse",
     description:
       "A late-night techno showcase inside a converted warehouse with immersive lighting.",
-    date: "2026-02-07",
+    date: "2027-02-06",
     startTime: "22:00",
     endTime: "03:00",
     location: "Warehouse 9, Austin, TX",
@@ -36,7 +36,7 @@ export const sampleEvents: GigEvent[] = [
     title: "Sunset Beach Club",
     description:
       "A relaxed beachfront party blending Afro house, amapiano, and sunset grooves.",
-    date: "2026-03-01",
+    date: "2027-02-27",
     startTime: "18:00",
     endTime: "23:00",
     location: "Lakeside Beach Club, Austin, TX",

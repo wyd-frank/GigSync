@@ -42,6 +42,8 @@ export interface GigSyncState {
 export type MutationResult = { ok: true } | { ok: false; reason: string };
 
 export interface GigSyncContextValue extends GigSyncState {
+  isHydrated: boolean;
+  resetDemoData: () => void;
   addEvent: (input: AddEventInput) => GigEvent;
   updateEvent: (id: string, updates: UpdateEventInput) => MutationResult;
   deleteEvent: (id: string) => MutationResult;

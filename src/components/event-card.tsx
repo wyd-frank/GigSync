@@ -13,6 +13,7 @@ type EventCardProps = {
   confirmedDjName?: string | null;
   onEdit: () => void;
   onDelete: () => void;
+  onSimulate?: () => void;
 };
 
 const STATUS_META: Record<
@@ -45,6 +46,7 @@ export function EventCard({
   confirmedDjName,
   onEdit,
   onDelete,
+  onSimulate,
 }: EventCardProps) {
   const dateParts = getEventDateParts(event.date);
   const status = STATUS_META[event.status];
@@ -100,6 +102,21 @@ export function EventCard({
             {confirmedDjName ?? "DJ details unavailable"}
           </Text>
         </View>
+      ) : null}
+
+      {event.status === "available" && onSimulate ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Simulate a DJ request for ${event.title}`}
+          onPress={onSimulate}
+          style={({ pressed }) => [
+            styles.simulateButton,
+            pressed && styles.buttonPressed,
+          ]}
+        >
+          <Text style={styles.simulateText}>Simulate DJ Request</Text>
+          <Text style={styles.simulateHint}>DEMO</Text>
+        </Pressable>
       ) : null}
 
       <View style={styles.actions}>
@@ -269,6 +286,31 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.sm,
     marginTop: spacing.md,
+  },
+  simulateButton: {
+    minHeight: 44,
+    marginTop: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: colors.primaryMuted,
+    backgroundColor: "rgba(168, 85, 247, 0.10)",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  simulateText: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#D8B4FE",
+  },
+  simulateHint: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+    color: colors.textDisabled,
   },
   actionButton: {
     flex: 1,
