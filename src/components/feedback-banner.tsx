@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors, radius, spacing } from "@/constants/theme";
+import { colors, radius, shadows, spacing } from "@/constants/theme";
 
 export type FeedbackTone = "success" | "error" | "info";
 
@@ -12,17 +12,17 @@ const TONE_META: Record<
 > = {
   success: {
     border: "rgba(52, 211, 153, 0.45)",
-    background: "rgba(52, 211, 153, 0.08)",
-    foreground: "#34D399",
+    background: colors.successSoft,
+    foreground: colors.success,
   },
   error: {
     border: "rgba(248, 113, 113, 0.45)",
-    background: "rgba(248, 113, 113, 0.08)",
-    foreground: "#F87171",
+    background: colors.dangerSoft,
+    foreground: colors.danger,
   },
   info: {
     border: colors.primaryMuted,
-    background: "rgba(168, 85, 247, 0.10)",
+    background: colors.primarySoft,
     foreground: "#D8B4FE",
   },
 };
@@ -102,6 +102,7 @@ export function FeedbackToast({
       pointerEvents="none"
       style={[
         styles.toast,
+        shadows.card,
         {
           borderColor: meta.border,
           bottom: insets.bottom + spacing.md,
@@ -142,14 +143,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     borderWidth: 1,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceRaised,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
-    shadowColor: "#000000",
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
   },
   toastDot: {
     width: 8,

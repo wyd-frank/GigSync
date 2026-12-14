@@ -1,6 +1,12 @@
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, radius, spacing } from "@/constants/theme";
+import {
+  colors,
+  radius,
+  shadows,
+  spacing,
+  typography,
+} from "@/constants/theme";
 
 type ConfirmDialogProps = {
   visible: boolean;
@@ -35,13 +41,14 @@ export function ConfirmDialog({
           onPress={onCancel}
           style={StyleSheet.absoluteFill}
         />
-        <View style={styles.dialog} accessibilityViewIsModal>
+        <View style={[styles.dialog, shadows.card]} accessibilityViewIsModal>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
 
           <View style={styles.actions}>
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={cancelLabel}
               onPress={onCancel}
               style={({ pressed }) => [
                 styles.button,
@@ -53,6 +60,7 @@ export function ConfirmDialog({
             </Pressable>
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={confirmLabel}
               onPress={onConfirm}
               style={({ pressed }) => [
                 styles.button,
@@ -75,7 +83,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: spacing.lg,
-    backgroundColor: "rgba(0, 0, 0, 0.65)",
+    backgroundColor: colors.overlay,
   },
   dialog: {
     width: "100%",
@@ -88,11 +96,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   title: {
+    ...typography.cardTitle,
     fontSize: 20,
-    fontWeight: "800",
     color: colors.text,
   },
   message: {
+    ...typography.bodySmall,
     fontSize: 14,
     lineHeight: 20,
     color: colors.textSecondary,
@@ -104,7 +113,7 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 48,
     borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
@@ -112,8 +121,8 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: "transparent",
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surfaceMuted,
   },
   cancelText: {
     fontSize: 15,
@@ -121,7 +130,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   confirmButton: {
-    backgroundColor: "#DC2626",
+    backgroundColor: colors.danger,
   },
   confirmText: {
     fontSize: 15,

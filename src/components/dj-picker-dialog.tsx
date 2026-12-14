@@ -1,7 +1,13 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { FeedbackBanner } from "@/components/feedback-banner";
-import { colors, radius, spacing } from "@/constants/theme";
+import {
+  colors,
+  radius,
+  shadows,
+  spacing,
+  typography,
+} from "@/constants/theme";
 import { mockDjs } from "@/data/mockBookings";
 import type { DjProfile } from "@/types/booking";
 import type { GigEvent } from "@/types/gigsync";
@@ -37,7 +43,7 @@ export function DjPickerDialog({
           onPress={onCancel}
           style={StyleSheet.absoluteFill}
         />
-        <View style={styles.dialog} accessibilityViewIsModal>
+        <View style={[styles.dialog, shadows.card]} accessibilityViewIsModal>
           <Text style={styles.title}>Simulate DJ Request</Text>
           <Text style={styles.subtitle}>
             {event
@@ -114,6 +120,7 @@ export function DjPickerDialog({
 
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Cancel DJ selection"
             onPress={onCancel}
             style={({ pressed }) => [
               styles.cancelButton,
@@ -134,7 +141,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: spacing.lg,
-    backgroundColor: "rgba(0, 0, 0, 0.65)",
+    backgroundColor: colors.overlay,
   },
   dialog: {
     width: "100%",
@@ -148,8 +155,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   title: {
+    ...typography.cardTitle,
     fontSize: 20,
-    fontWeight: "800",
     color: colors.text,
   },
   subtitle: {
@@ -198,10 +205,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(168, 85, 247, 0.16)",
+    backgroundColor: colors.primarySoft,
   },
   optionBadgeApplied: {
-    backgroundColor: "rgba(107, 101, 128, 0.20)",
+    backgroundColor: colors.surfaceMuted,
   },
   optionBadgeText: {
     fontSize: 11,
@@ -215,7 +222,7 @@ const styles = StyleSheet.create({
   optionGenres: {
     fontSize: 12,
     fontWeight: "600",
-    color: colors.primary,
+    color: "#D8B4FE",
   },
   optionBio: {
     fontSize: 12,
@@ -223,11 +230,12 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   cancelButton: {
-    minHeight: 44,
+    minHeight: 48,
     marginTop: spacing.xs,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
   },

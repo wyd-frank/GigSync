@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { AppButton } from "@/components/app-button";
 import { formatEventDate } from "@/components/BookingCard";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import {
@@ -10,29 +11,30 @@ import {
   type FeedbackTone,
 } from "@/components/feedback-banner";
 import { NavCard } from "@/components/nav-card";
-import { colors, maxContentWidth, radius, spacing } from "@/constants/theme";
+import {
+  colors,
+  maxContentWidth,
+  radius,
+  spacing,
+  typography,
+} from "@/constants/theme";
 import { useGigSync } from "@/context/gigsync-context";
 import { getEventDateParts, getTodayIsoDate } from "@/utils/events";
 
 const navItems = [
   {
-    title: "Create Event",
-    description: "Draft a new gig and publish the details.",
-    href: "/events/create",
-  },
-  {
     title: "My Events",
-    description: "Review and update the events you are promoting.",
+    description: "Review event details and manage your lineup.",
     href: "/events",
   },
   {
     title: "Booking Inbox",
-    description: "Respond to DJ booking requests.",
+    description: "Respond to pending DJ booking requests.",
     href: "/bookings/inbox",
   },
   {
     title: "Confirmed Bookings",
-    description: "See every confirmed DJ and event.",
+    description: "See every confirmed DJ and their event details.",
     href: "/bookings/confirmed",
   },
 ] as const;
@@ -65,9 +67,24 @@ export default function DashboardScreen() {
   const eventById = new Map(events.map((event) => [event.id, event]));
 
   const stats = [
-    { label: "Available", value: availableCount, accent: colors.primary },
-    { label: "Pending", value: pendingRequests.length, accent: "#FBBF24" },
-    { label: "Confirmed", value: confirmedCount, accent: "#34D399" },
+    {
+      label: "Available",
+      value: availableCount,
+      accent: colors.primary,
+      background: colors.primarySoft,
+    },
+    {
+      label: "Pending",
+      value: pendingRequests.length,
+      accent: colors.warning,
+      background: colors.warningSoft,
+    },
+    {
+      label: "Confirmed",
+      value: confirmedCount,
+      accent: colors.success,
+      background: colors.successSoft,
+    },
   ];
 
   const handleReset = () => {
@@ -87,11 +104,13 @@ export default function DashboardScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.eyebrow}>PROMOTER DASHBOARD</Text>
-          <Text style={styles.title}>Run your gigs from one place.</Text>
-          <Text style={styles.subtitle}>
-            Track your lineup, respond to DJs, and keep every booking moving.
-          </Text>
+          <View style={styles.header}>
+            <Text style={styles.eyebrow}>Promoter dashboard</Text>
+            <Text style={styles.title}>Your night, in sync.</Text>
+            <Text style={styles.subtitle}>
+              Track your lineup, respond to DJs, and keep every booking moving.
+            </Text>
+          </View>
 
           {feedback ? (
             <FeedbackBanner
@@ -104,6 +123,13 @@ export default function DashboardScreen() {
           <View style={styles.statsRow}>
             {stats.map((stat) => (
               <View key={stat.label} style={styles.statCard}>
+                <View
+                  style={[styles.statDot, { backgroundColor: stat.background }]}
+                >
+                  <View
+                    style={[styles.statDotInner, { backgroundColor: stat.accent }]}
+                  />
+                </View>
                 <Text style={[styles.statValue, { color: stat.accent }]}>
                   {stat.value}
                 </Text>
@@ -111,6 +137,11 @@ export default function DashboardScreen() {
               </View>
             ))}
           </View>
+
+          <AppButton
+            label="Create Event"
+            onPress={() => router.push("/events/create")}
+          />
 
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -183,7 +214,16 @@ export default function DashboardScreen() {
 
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionLabel}>Pending requests</Text>
+              <View style={styles.sectionTitleRow}>
+                <Text style={styles.sectionLabel}>Pending requests</Text>
+                {pendingRequests.length > 0 ? (
+                  <View style={styles.countPill}>
+                    <Text style={styles.countPillText}>
+                      {pendingRequests.length}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Open booking inbox"
@@ -218,7 +258,9 @@ export default function DashboardScreen() {
                     ]}
                   >
                     <View style={styles.requestIcon}>
-                      <Text style={styles.requestIconText}>♪</Text>
+                      <Text style={styles.requestIconText}>
+                        {request.djName.charAt(0)}
+                      </Text>
                     </View>
                     <View style={styles.rowBody}>
                       <Text style={styles.rowTitle} numberOfLines={1}>
@@ -254,6 +296,7 @@ export default function DashboardScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Reset demo data"
+              hitSlop={6}
               onPress={() => setResetVisible(true)}
               style={({ pressed }) => [
                 styles.resetButton,
@@ -291,21 +334,19 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     paddingBottom: spacing.xl,
   },
+  header: {
+    gap: spacing.xs,
+  },
   eyebrow: {
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 1,
+    ...typography.eyebrow,
     color: colors.primary,
   },
   title: {
-    fontSize: 28,
-    fontWeight: "800",
-    letterSpacing: -0.5,
+    ...typography.title,
     color: colors.text,
   },
   subtitle: {
-    fontSize: 14,
-    lineHeight: 20,
+    ...typography.body,
     color: colors.textSecondary,
   },
   statsRow: {
@@ -314,18 +355,30 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
+    gap: spacing.xs,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     backgroundColor: colors.surface,
     padding: spacing.md,
   },
+  statDot: {
+    width: 18,
+    height: 18,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.xs,
+  },
+  statDotInner: {
+    width: 6,
+    height: 6,
+    borderRadius: radius.pill,
+  },
   statValue: {
-    fontSize: 28,
-    fontWeight: "800",
+    ...typography.statValue,
   },
   statLabel: {
-    marginTop: 2,
     fontSize: 12,
     fontWeight: "600",
     color: colors.textSecondary,
@@ -340,11 +393,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.sm,
   },
+  sectionTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
   sectionLabel: {
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 1,
-    textTransform: "uppercase",
+    ...typography.label,
     color: colors.textSecondary,
   },
   sectionLink: {
@@ -352,50 +407,69 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.primary,
   },
+  countPill: {
+    minWidth: 22,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 1,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    backgroundColor: colors.warningSoft,
+  },
+  countPillText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: colors.warning,
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   rowPressed: {
     backgroundColor: colors.surfaceMuted,
+    borderColor: colors.borderStrong,
   },
   dateBadge: {
-    width: 44,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primaryMuted,
+    width: 48,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.primaryMuted,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: spacing.xs,
   },
   dateDay: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "800",
-    lineHeight: 22,
+    lineHeight: 24,
     color: colors.text,
   },
   dateMonth: {
     fontSize: 10,
     fontWeight: "800",
-    letterSpacing: 0.5,
+    letterSpacing: 0.8,
     color: "#D8B4FE",
   },
   requestIcon: {
     width: 44,
     height: 44,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(168, 85, 247, 0.14)",
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryMuted,
     alignItems: "center",
     justifyContent: "center",
   },
   requestIconText: {
-    fontSize: 20,
-    color: colors.primary,
+    fontSize: 17,
+    fontWeight: "800",
+    color: "#D8B4FE",
   },
   rowBody: {
     flex: 1,
@@ -412,14 +486,14 @@ const styles = StyleSheet.create({
   },
   statusPill: {
     paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
+    paddingVertical: 3,
     borderRadius: radius.pill,
   },
   statusPillBooked: {
-    backgroundColor: "rgba(52, 211, 153, 0.14)",
+    backgroundColor: colors.successSoft,
   },
   statusPillOpen: {
-    backgroundColor: "rgba(168, 85, 247, 0.16)",
+    backgroundColor: colors.primarySoft,
   },
   statusText: {
     fontSize: 10,
@@ -427,25 +501,26 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   statusTextBooked: {
-    color: "#34D399",
+    color: colors.success,
   },
   statusTextOpen: {
     color: "#D8B4FE",
   },
   chevron: {
     fontSize: 22,
+    fontWeight: "600",
     color: colors.primary,
   },
   emptyRow: {
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderStyle: "dashed",
     borderColor: colors.border,
   },
   emptyText: {
     fontSize: 13,
-    lineHeight: 18,
+    lineHeight: 19,
     color: colors.textSecondary,
   },
   navSection: {
@@ -471,15 +546,15 @@ const styles = StyleSheet.create({
   },
   demoSubtitle: {
     fontSize: 13,
-    lineHeight: 18,
+    lineHeight: 19,
     color: colors.textSecondary,
   },
   resetButton: {
-    minHeight: 44,
+    minHeight: 46,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: "rgba(248, 113, 113, 0.45)",
-    backgroundColor: "rgba(248, 113, 113, 0.06)",
+    backgroundColor: colors.dangerSoft,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: spacing.md,
@@ -487,7 +562,7 @@ const styles = StyleSheet.create({
   resetText: {
     fontSize: 15,
     fontWeight: "700",
-    color: "#F87171",
+    color: colors.danger,
   },
   pressed: {
     opacity: 0.7,

@@ -2,12 +2,20 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BookingCard, bookingStatusLabel } from "@/components/BookingCard";
 import {
   FeedbackToast,
   type FeedbackTone,
 } from "@/components/feedback-banner";
+import {
+  colors,
+  maxContentWidth,
+  radius,
+  spacing,
+  typography,
+} from "@/constants/theme";
 import { useGigSync } from "@/context/gigsync-context";
 import type { BookingRequest as SharedBookingRequest } from "@/types/gigsync";
 import type {
@@ -139,17 +147,8 @@ export default function BookingInboxScreen() {
   };
 
   return (
-    <View style={styles.screen}>
-      <Stack.Screen
-        options={{
-          title: "Booking Inbox",
-          headerStyle: { backgroundColor: "#0C0A13" },
-          headerTintColor: "#FFFFFF",
-          headerTitleStyle: { color: "#FFFFFF", fontWeight: "600" },
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: "#0C0A13" },
-        }}
-      />
+    <SafeAreaView style={styles.screen} edges={["bottom"]}>
+      <Stack.Screen options={{ title: "Booking Inbox" }} />
       <StatusBar style="light" />
 
       <ScrollView
@@ -159,12 +158,32 @@ export default function BookingInboxScreen() {
         <View style={styles.content}>
           <View style={styles.statsRow}>
             <View style={styles.statCard}>
+              <View
+                style={[styles.statDot, { backgroundColor: colors.warningSoft }]}
+              >
+                <View
+                  style={[
+                    styles.statDotInner,
+                    { backgroundColor: colors.warning },
+                  ]}
+                />
+              </View>
               <Text style={[styles.statValue, styles.statValuePending]}>
                 {pendingCount}
               </Text>
               <Text style={styles.statLabel}>Pending</Text>
             </View>
             <View style={styles.statCard}>
+              <View
+                style={[styles.statDot, { backgroundColor: colors.successSoft }]}
+              >
+                <View
+                  style={[
+                    styles.statDotInner,
+                    { backgroundColor: colors.success },
+                  ]}
+                />
+              </View>
               <Text style={[styles.statValue, styles.statValueConfirmed]}>
                 {confirmedCount}
               </Text>
@@ -180,6 +199,7 @@ export default function BookingInboxScreen() {
                   key={entry.value}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isActive }}
+                  hitSlop={8}
                   onPress={() => setFilter(entry.value)}
                   style={({ pressed }) => [
                     styles.chip,
@@ -233,73 +253,87 @@ export default function BookingInboxScreen() {
         tone={toast?.tone}
         onDismiss={() => setToast(null)}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#0C0A13",
+    backgroundColor: colors.background,
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 40,
+    paddingBottom: spacing.xl,
   },
   content: {
     width: "100%",
-    maxWidth: 680,
+    maxWidth: maxContentWidth,
     alignSelf: "center",
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
   },
   statsRow: {
     flexDirection: "row",
-    gap: 12,
+    gap: spacing.sm,
   },
   statCard: {
     flex: 1,
-    backgroundColor: "#161322",
-    borderColor: "#251F3A",
+    gap: spacing.xs,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+  },
+  statDot: {
+    width: 18,
+    height: 18,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.xs,
+  },
+  statDotInner: {
+    width: 6,
+    height: 6,
+    borderRadius: radius.pill,
   },
   statValue: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#F4F2FF",
+    ...typography.statValue,
   },
   statValuePending: {
-    color: "#A78BFA",
+    color: "#D8B4FE",
   },
   statValueConfirmed: {
-    color: "#34D399",
+    color: colors.success,
   },
   statLabel: {
-    marginTop: 4,
-    fontSize: 13,
-    color: "#9B95B5",
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.textSecondary,
   },
   filterRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
-    marginTop: 16,
+    gap: spacing.sm,
+    marginTop: spacing.md,
   },
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: "#161322",
-    borderColor: "#251F3A",
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderWidth: 1,
   },
   chipActive: {
-    backgroundColor: "rgba(139, 92, 246, 0.18)",
-    borderColor: "#8B5CF6",
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
   },
   chipPressed: {
     opacity: 0.7,
@@ -307,50 +341,53 @@ const styles = StyleSheet.create({
   chipText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#9B95B5",
+    color: colors.textSecondary,
   },
   chipTextActive: {
-    color: "#C4B5FD",
+    color: "#D8B4FE",
   },
   listLabel: {
-    marginTop: 20,
-    marginBottom: 12,
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 1,
-    color: "#8B84A8",
-    textTransform: "uppercase",
+    ...typography.label,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
+    color: colors.textSecondary,
   },
   emptyState: {
     alignItems: "center",
-    paddingVertical: 56,
-    paddingHorizontal: 24,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: colors.border,
   },
   emptyIcon: {
     width: 64,
     height: 64,
-    borderRadius: 32,
-    backgroundColor: "rgba(139, 92, 246, 0.14)",
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryMuted,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   emptyIconText: {
     fontSize: 28,
-    color: "#A78BFA",
+    color: "#D8B4FE",
   },
   emptyTitle: {
     fontSize: 17,
     fontWeight: "700",
-    color: "#F4F2FF",
+    color: colors.text,
     textAlign: "center",
   },
   emptySubtitle: {
-    marginTop: 8,
+    marginTop: spacing.sm,
     maxWidth: 320,
     fontSize: 14,
     lineHeight: 20,
-    color: "#9B95B5",
+    color: colors.textSecondary,
     textAlign: "center",
   },
 });

@@ -11,7 +11,14 @@ import {
 } from "react-native";
 
 import { AppButton } from "@/components/app-button";
-import { colors, maxContentWidth, radius, spacing } from "@/constants/theme";
+import { FeedbackBanner } from "@/components/feedback-banner";
+import {
+  colors,
+  maxContentWidth,
+  radius,
+  spacing,
+  typography,
+} from "@/constants/theme";
 import {
   hasErrors,
   trimEventFormValues,
@@ -55,6 +62,15 @@ type FormFieldProps = {
   autoCorrect?: boolean;
 };
 
+function SectionHeading({ title, hint }: { title: string; hint: string }) {
+  return (
+    <View style={styles.sectionHeading}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <Text style={styles.sectionHint}>{hint}</Text>
+    </View>
+  );
+}
+
 function FormField({
   label,
   value,
@@ -93,7 +109,9 @@ function FormField({
         ]}
       />
       {error ? (
-        <Text style={styles.errorText}>{error}</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.errorText}>
+          {error}
+        </Text>
       ) : helper ? (
         <Text style={styles.helperText}>{helper}</Text>
       ) : null}
@@ -151,116 +169,139 @@ export function EventForm({
       >
         <View style={styles.content}>
           {submitError ? (
-            <View style={styles.banner}>
-              <Text style={styles.bannerText}>{submitError}</Text>
-            </View>
+            <FeedbackBanner tone="error" message={submitError} />
           ) : null}
 
-          <FormField
-            label="Event title"
-            value={values.title}
-            onChangeText={updateField("title")}
-            placeholder="Aurora Rooftop Sessions"
-            error={errors.title}
-            autoCapitalize="words"
-          />
+          <Text style={styles.requiredNote}>
+            All fields are required. Times use the 24-hour clock.
+          </Text>
 
-          <FormField
-            label="Description"
-            value={values.description}
-            onChangeText={updateField("description")}
-            placeholder="Describe the vibe, lineup, and what makes the night special."
-            error={errors.description}
-            multiline
-            autoCorrect
-          />
+          <View style={styles.section}>
+            <SectionHeading
+              title="Event details"
+              hint="What guests will see on the flyer"
+            />
 
-          <FormField
-            label="Date"
-            value={values.date}
-            onChangeText={updateField("date")}
-            placeholder="2027-01-16"
-            error={errors.date}
-            helper="YYYY-MM-DD"
-            autoCapitalize="none"
-          />
+            <FormField
+              label="Event title"
+              value={values.title}
+              onChangeText={updateField("title")}
+              placeholder="Aurora Rooftop Sessions"
+              error={errors.title}
+              autoCapitalize="words"
+            />
 
-          <View style={styles.row}>
-            <View style={styles.rowItem}>
-              <FormField
-                label="Start time"
-                value={values.startTime}
-                onChangeText={updateField("startTime")}
-                placeholder="20:00"
-                error={errors.startTime}
-                helper="24-hour HH:MM"
-                autoCapitalize="none"
-              />
-            </View>
-            <View style={styles.rowItem}>
-              <FormField
-                label="End time"
-                value={values.endTime}
-                onChangeText={updateField("endTime")}
-                placeholder="01:00"
-                error={errors.endTime}
-                helper="24-hour HH:MM"
-                autoCapitalize="none"
-              />
-            </View>
+            <FormField
+              label="Description"
+              value={values.description}
+              onChangeText={updateField("description")}
+              placeholder="Describe the vibe, lineup, and what makes the night special."
+              error={errors.description}
+              multiline
+              autoCorrect
+            />
           </View>
 
-          <FormField
-            label="Location"
-            value={values.location}
-            onChangeText={updateField("location")}
-            placeholder="Skyline Rooftop, Austin, TX"
-            error={errors.location}
-            autoCapitalize="words"
-          />
+          <View style={styles.section}>
+            <SectionHeading
+              title="Schedule & venue"
+              hint="Local time · overnight sets supported"
+            />
 
-          <FormField
-            label="Genre"
-            value={values.genre}
-            onChangeText={updateField("genre")}
-            placeholder="House"
-            error={errors.genre}
-            autoCapitalize="words"
-          />
+            <FormField
+              label="Date"
+              value={values.date}
+              onChangeText={updateField("date")}
+              placeholder="2027-01-16"
+              error={errors.date}
+              helper="YYYY-MM-DD"
+              autoCapitalize="none"
+            />
 
-          <FormField
-            label="Coordinator name"
-            value={values.coordinatorName}
-            onChangeText={updateField("coordinatorName")}
-            placeholder="Maya Chen"
-            error={errors.coordinatorName}
-            autoCapitalize="words"
-          />
+            <View style={styles.row}>
+              <View style={styles.rowItem}>
+                <FormField
+                  label="Start time"
+                  value={values.startTime}
+                  onChangeText={updateField("startTime")}
+                  placeholder="20:00"
+                  error={errors.startTime}
+                  helper="HH:MM"
+                  autoCapitalize="none"
+                />
+              </View>
+              <View style={styles.rowItem}>
+                <FormField
+                  label="End time"
+                  value={values.endTime}
+                  onChangeText={updateField("endTime")}
+                  placeholder="01:00"
+                  error={errors.endTime}
+                  helper="HH:MM"
+                  autoCapitalize="none"
+                />
+              </View>
+            </View>
 
-          <FormField
-            label="Coordinator email"
-            value={values.coordinatorEmail}
-            onChangeText={updateField("coordinatorEmail")}
-            placeholder="maya@gigsync.demo"
-            error={errors.coordinatorEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
+            <FormField
+              label="Location"
+              value={values.location}
+              onChangeText={updateField("location")}
+              placeholder="Skyline Rooftop, Austin, TX"
+              error={errors.location}
+              autoCapitalize="words"
+            />
 
-          <FormField
-            label="Coordinator phone"
-            value={values.coordinatorPhone}
-            onChangeText={updateField("coordinatorPhone")}
-            placeholder="512-555-0142"
-            error={errors.coordinatorPhone}
-            keyboardType="phone-pad"
-            autoCapitalize="none"
-          />
+            <FormField
+              label="Genre"
+              value={values.genre}
+              onChangeText={updateField("genre")}
+              placeholder="House"
+              error={errors.genre}
+              autoCapitalize="words"
+            />
 
-          <Text style={styles.note}>
-            Times use 24-hour HH:MM. If the end time is earlier than the start
-            time, the event is treated as overnight.
-          </Text>
+            <Text style={styles.note}>
+              If the end time is earlier than the start time, the event is
+              treated as an overnight gig.
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <SectionHeading
+              title="Coordinator"
+              hint="Primary contact for this event"
+            />
+
+            <FormField
+              label="Coordinator name"
+              value={values.coordinatorName}
+              onChangeText={updateField("coordinatorName")}
+              placeholder="Maya Chen"
+              error={errors.coordinatorName}
+              autoCapitalize="words"
+            />
+
+            <FormField
+              label="Coordinator email"
+              value={values.coordinatorEmail}
+              onChangeText={updateField("coordinatorEmail")}
+              placeholder="maya@gigsync.demo"
+              error={errors.coordinatorEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+
+            <FormField
+              label="Coordinator phone"
+              value={values.coordinatorPhone}
+              onChangeText={updateField("coordinatorPhone")}
+              placeholder="512-555-0142"
+              error={errors.coordinatorPhone}
+              keyboardType="phone-pad"
+              autoCapitalize="none"
+            />
+          </View>
 
           <View style={styles.actions}>
             <AppButton label={submitLabel} onPress={handleSubmit} />
@@ -288,7 +329,30 @@ const styles = StyleSheet.create({
     maxWidth: maxContentWidth,
     alignSelf: "center",
     padding: spacing.lg,
+    gap: spacing.lg,
+  },
+  requiredNote: {
+    ...typography.bodySmall,
+    color: colors.textDisabled,
+  },
+  section: {
     gap: spacing.md,
+  },
+  sectionHeading: {
+    gap: 2,
+    paddingBottom: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  sectionTitle: {
+    ...typography.label,
+    fontSize: 12,
+    letterSpacing: 1.1,
+    color: "#D8B4FE",
+  },
+  sectionHint: {
+    fontSize: 12,
+    color: colors.textDisabled,
   },
   field: {
     gap: spacing.xs,
@@ -301,7 +365,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   input: {
-    minHeight: 48,
+    minHeight: 50,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
@@ -312,19 +376,20 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   inputMultiline: {
-    minHeight: 108,
+    minHeight: 120,
     paddingTop: spacing.sm,
     textAlignVertical: "top",
   },
   inputFocused: {
     borderColor: colors.primary,
+    backgroundColor: colors.surfaceRaised,
   },
   inputError: {
-    borderColor: "#F87171",
+    borderColor: colors.danger,
   },
   errorText: {
     fontSize: 12,
-    color: "#F87171",
+    color: colors.danger,
   },
   helperText: {
     fontSize: 12,
@@ -341,18 +406,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     color: colors.textSecondary,
-  },
-  banner: {
-    borderWidth: 1,
-    borderColor: "rgba(248, 113, 113, 0.45)",
-    backgroundColor: "rgba(248, 113, 113, 0.08)",
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  bannerText: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: "#F87171",
   },
   actions: {
     gap: spacing.sm,

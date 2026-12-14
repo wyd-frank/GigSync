@@ -1,8 +1,16 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { formatEventDate } from "@/components/BookingCard";
+import {
+  colors,
+  maxContentWidth,
+  radius,
+  spacing,
+  typography,
+} from "@/constants/theme";
 import { useGigSync } from "@/context/gigsync-context";
 
 // ---------------------------------------------------------------------------
@@ -33,17 +41,8 @@ export default function ConfirmedBookingsScreen() {
   );
 
   return (
-    <View style={styles.screen}>
-      <Stack.Screen
-        options={{
-          title: "Confirmed Bookings",
-          headerStyle: { backgroundColor: "#0C0A13" },
-          headerTintColor: "#FFFFFF",
-          headerTitleStyle: { color: "#FFFFFF", fontWeight: "600" },
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: "#0C0A13" },
-        }}
-      />
+    <SafeAreaView style={styles.screen} edges={["bottom"]}>
+      <Stack.Screen options={{ title: "Confirmed Bookings" }} />
       <StatusBar style="light" />
 
       <ScrollView
@@ -130,155 +129,155 @@ export default function ConfirmedBookingsScreen() {
           )}
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#0C0A13",
+    backgroundColor: colors.background,
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 40,
+    paddingBottom: spacing.xl,
   },
   content: {
     width: "100%",
-    maxWidth: 680,
+    maxWidth: maxContentWidth,
     alignSelf: "center",
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
   },
   listLabel: {
-    marginBottom: 12,
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 1,
-    color: "#8B84A8",
-    textTransform: "uppercase",
+    ...typography.label,
+    marginBottom: spacing.sm,
+    color: colors.textSecondary,
   },
   card: {
-    backgroundColor: "#161322",
-    borderColor: "#251F3A",
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 12,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    marginBottom: spacing.md,
   },
   headerRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-between",
-    gap: 12,
+    gap: spacing.md,
   },
   identity: {
     flex: 1,
   },
   djName: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#F4F2FF",
+    ...typography.cardTitle,
+    color: colors.text,
   },
   djGenre: {
-    marginTop: 4,
+    marginTop: spacing.xs,
     fontSize: 13,
-    color: "#A78BFA",
+    color: "#D8B4FE",
   },
   badge: {
-    backgroundColor: "rgba(52, 211, 153, 0.14)",
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    backgroundColor: colors.successSoft,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
   },
   badgeText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#34D399",
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+    color: colors.success,
   },
   divider: {
     height: 1,
-    backgroundColor: "#221D33",
-    marginTop: 14,
+    backgroundColor: colors.border,
+    marginTop: spacing.md,
   },
   sectionLabel: {
-    marginTop: 14,
-    marginBottom: 6,
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 0.8,
-    color: "#8B84A8",
-    textTransform: "uppercase",
+    ...typography.label,
+    marginTop: spacing.md,
+    marginBottom: spacing.xs,
+    color: colors.textDisabled,
   },
   eventBox: {
-    backgroundColor: "#100D1A",
-    borderColor: "#221D33",
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.primaryMuted,
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: radius.md,
+    padding: spacing.md,
   },
   eventTitle: {
     fontSize: 14,
-    fontWeight: "600",
-    color: "#F4F2FF",
+    fontWeight: "700",
+    color: colors.text,
   },
   eventMeta: {
-    marginTop: 4,
+    marginTop: spacing.xs,
     fontSize: 13,
-    color: "#A78BFA",
+    color: "#D8B4FE",
   },
   eventLocation: {
-    marginTop: 4,
+    marginTop: spacing.xs,
     fontSize: 13,
-    color: "#C5C0DA",
+    color: colors.textSecondary,
   },
   detailRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    marginBottom: 4,
+    marginBottom: spacing.xs,
   },
   detailKey: {
     width: 56,
     fontSize: 13,
-    color: "#9B95B5",
+    color: colors.textSecondary,
   },
   detailValue: {
     flex: 1,
     fontSize: 13,
-    color: "#E4E1F2",
+    color: colors.text,
   },
   emptyState: {
     alignItems: "center",
-    paddingVertical: 56,
-    paddingHorizontal: 24,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: colors.border,
   },
   emptyIcon: {
     width: 64,
     height: 64,
-    borderRadius: 32,
-    backgroundColor: "rgba(52, 211, 153, 0.12)",
+    borderRadius: radius.pill,
+    backgroundColor: colors.successSoft,
+    borderWidth: 1,
+    borderColor: "rgba(52, 211, 153, 0.35)",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   emptyIconText: {
     fontSize: 28,
-    color: "#34D399",
+    color: colors.success,
   },
   emptyTitle: {
     fontSize: 17,
     fontWeight: "700",
-    color: "#F4F2FF",
+    color: colors.text,
     textAlign: "center",
   },
   emptySubtitle: {
-    marginTop: 8,
+    marginTop: spacing.sm,
     maxWidth: 340,
     fontSize: 14,
     lineHeight: 20,
-    color: "#9B95B5",
+    color: colors.textSecondary,
     textAlign: "center",
   },
 });

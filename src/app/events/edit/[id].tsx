@@ -9,6 +9,13 @@ import { colors, maxContentWidth, spacing } from "@/constants/theme";
 import { useGigSync } from "@/context/gigsync-context";
 import { toEventFormValues, type EventFormValues } from "@/utils/events";
 
+let noticeNonce = 0;
+
+function nextNoticeAt() {
+  noticeNonce += 1;
+  return String(noticeNonce);
+}
+
 export default function EditEventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { events, updateEvent } = useGigSync();
@@ -28,7 +35,7 @@ export default function EditEventScreen() {
 
     router.dismissTo({
       pathname: "/events",
-      params: { notice: "updated", noticeAt: String(Date.now()) },
+      params: { notice: "updated", noticeAt: nextNoticeAt() },
     });
   };
 

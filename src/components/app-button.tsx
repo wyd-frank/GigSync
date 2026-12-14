@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 
-import { colors, radius, spacing } from "@/constants/theme";
+import { colors, radius, shadows, spacing } from "@/constants/theme";
 
 type AppButtonProps = {
   label: string;
@@ -26,7 +26,9 @@ export function AppButton({
       style={({ pressed }) => [
         styles.base,
         isPrimary ? styles.primary : styles.secondary,
+        isPrimary && shadows.glow,
         pressed && !disabled && (isPrimary ? styles.primaryPressed : styles.secondaryPressed),
+        pressed && !disabled && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
@@ -48,6 +50,7 @@ export function AppButton({
 
 const styles = StyleSheet.create({
   base: {
+    minHeight: 52,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: spacing.md,
@@ -64,8 +67,8 @@ const styles = StyleSheet.create({
     borderColor: colors.primaryPressed,
   },
   secondary: {
-    backgroundColor: "transparent",
-    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    borderColor: colors.borderStrong,
   },
   secondaryPressed: {
     backgroundColor: colors.surfaceMuted,
@@ -73,11 +76,16 @@ const styles = StyleSheet.create({
   disabled: {
     backgroundColor: colors.surfaceMuted,
     borderColor: colors.border,
-    opacity: 0.8,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  pressed: {
+    transform: [{ scale: 0.99 }],
   },
   label: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
+    letterSpacing: 0.2,
   },
   labelPrimary: {
     color: colors.onPrimary,

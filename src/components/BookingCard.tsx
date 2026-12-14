@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { colors, radius, spacing, typography } from "@/constants/theme";
 import type { BookingRequest, BookingStatus, DjProfile } from "@/types/booking";
 
 // ---------------------------------------------------------------------------
@@ -27,18 +28,18 @@ const STATUS_META: Record<
 > = {
   pending: {
     label: "Pending",
-    badgeBg: "rgba(139, 92, 246, 0.16)",
-    badgeText: "#C4B5FD",
+    badgeBg: colors.primarySoft,
+    badgeText: "#D8B4FE",
   },
   accepted: {
     label: "Confirmed",
-    badgeBg: "rgba(52, 211, 153, 0.14)",
-    badgeText: "#34D399",
+    badgeBg: colors.successSoft,
+    badgeText: colors.success,
   },
   declined: {
     label: "Declined",
-    badgeBg: "rgba(248, 113, 113, 0.14)",
-    badgeText: "#F87171",
+    badgeBg: colors.dangerSoft,
+    badgeText: colors.danger,
   },
 };
 
@@ -161,111 +162,108 @@ export function BookingCard({ request, dj, onAccept, onDecline }: BookingCardPro
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#161322",
-    borderColor: "#251F3A",
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 12,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    marginBottom: spacing.md,
   },
   headerRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-between",
-    gap: 12,
+    gap: spacing.md,
   },
   identity: {
     flex: 1,
   },
   djName: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#F4F2FF",
+    ...typography.cardTitle,
+    color: colors.text,
   },
   genres: {
-    marginTop: 4,
+    marginTop: spacing.xs,
     fontSize: 13,
-    color: "#A78BFA",
+    color: "#D8B4FE",
   },
   badge: {
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
   },
   badgeText: {
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.5,
   },
   divider: {
     height: 1,
-    backgroundColor: "#221D33",
-    marginTop: 14,
+    backgroundColor: colors.border,
+    marginTop: spacing.md,
   },
   sectionLabel: {
-    marginTop: 14,
-    marginBottom: 6,
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 0.8,
-    color: "#8B84A8",
-    textTransform: "uppercase",
+    ...typography.label,
+    marginTop: spacing.md,
+    marginBottom: spacing.xs,
+    color: colors.textDisabled,
   },
   detailRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    marginBottom: 4,
+    marginBottom: spacing.xs,
   },
   detailKey: {
     width: 56,
     fontSize: 13,
-    color: "#9B95B5",
+    color: colors.textSecondary,
   },
   detailValue: {
     flex: 1,
     fontSize: 13,
-    color: "#E4E1F2",
+    color: colors.text,
   },
   eventBox: {
-    backgroundColor: "#100D1A",
-    borderColor: "#221D33",
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.primaryMuted,
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: radius.md,
+    padding: spacing.md,
   },
   eventTitle: {
     fontSize: 14,
-    fontWeight: "600",
-    color: "#F4F2FF",
+    fontWeight: "700",
+    color: colors.text,
   },
   eventDate: {
-    marginTop: 4,
+    marginTop: spacing.xs,
     fontSize: 13,
-    color: "#A78BFA",
+    color: "#D8B4FE",
   },
   message: {
     fontSize: 13,
     lineHeight: 19,
     fontStyle: "italic",
-    color: "#C5C0DA",
+    color: colors.textSecondary,
   },
   actions: {
     flexDirection: "row",
-    gap: 12,
-    marginTop: 16,
+    gap: spacing.sm,
+    marginTop: spacing.md,
   },
   actionButton: {
     flex: 1,
-    minHeight: 44,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.md,
   },
   acceptButton: {
-    backgroundColor: "#8B5CF6",
+    backgroundColor: colors.primary,
   },
   declineButton: {
-    backgroundColor: "rgba(248, 113, 113, 0.06)",
+    backgroundColor: colors.dangerSoft,
     borderColor: "rgba(248, 113, 113, 0.45)",
     borderWidth: 1,
   },
@@ -273,18 +271,18 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   acceptText: {
-    color: "#FFFFFF",
+    color: colors.onPrimary,
     fontSize: 15,
     fontWeight: "700",
   },
   declineText: {
-    color: "#F87171",
+    color: colors.danger,
     fontSize: 15,
     fontWeight: "700",
   },
   decisionNote: {
-    marginTop: 16,
+    marginTop: spacing.md,
     fontSize: 13,
-    color: "#9B95B5",
+    color: colors.textSecondary,
   },
 });

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { formatEventDate } from "@/components/BookingCard";
-import { colors, radius, spacing } from "@/constants/theme";
+import { colors, radius, spacing, typography } from "@/constants/theme";
 import type { EventStatus, GigEvent } from "@/types/gigsync";
 import {
   formatEventTimeRange,
@@ -22,13 +22,13 @@ const STATUS_META: Record<
 > = {
   available: {
     label: "Available",
-    background: "rgba(168, 85, 247, 0.16)",
+    background: colors.primarySoft,
     foreground: "#D8B4FE",
   },
   booked: {
     label: "Booked",
-    background: "rgba(52, 211, 153, 0.14)",
-    foreground: "#34D399",
+    background: colors.successSoft,
+    foreground: colors.success,
   },
 };
 
@@ -77,27 +77,29 @@ export function EventCard({
             </View>
           </View>
           <Text style={styles.title}>{event.title}</Text>
+          <Text style={styles.flyerMeta} numberOfLines={2}>
+            {formatEventDate(event.date)} · {event.location}
+          </Text>
         </View>
       </View>
 
       <Text style={styles.description}>{event.description}</Text>
 
       <View style={styles.metaList}>
-        <MetaRow label="Date" value={formatEventDate(event.date)} />
         <MetaRow
           label="Time"
           value={formatEventTimeRange(event.startTime, event.endTime)}
         />
-        <MetaRow label="Venue" value={event.location} />
+        <MetaRow label="Coordinator" value={event.coordinatorName} />
         <MetaRow
           label="Contact"
-          value={`${event.coordinatorName} · ${event.coordinatorEmail} · ${event.coordinatorPhone}`}
+          value={`${event.coordinatorEmail} · ${event.coordinatorPhone}`}
         />
       </View>
 
       {event.status === "booked" ? (
         <View style={styles.djPanel}>
-          <Text style={styles.djLabel}>CONFIRMED DJ</Text>
+          <Text style={styles.djLabel}>Confirmed DJ</Text>
           <Text style={styles.djName}>
             {confirmedDjName ?? "DJ details unavailable"}
           </Text>
@@ -115,7 +117,7 @@ export function EventCard({
           ]}
         >
           <Text style={styles.simulateText}>Simulate DJ Request</Text>
-          <Text style={styles.simulateHint}>DEMO</Text>
+          <Text style={styles.simulateHint}>Demo</Text>
         </Pressable>
       ) : null}
 
@@ -177,9 +179,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   dateDay: {
-    fontSize: 26,
+    fontSize: 27,
     fontWeight: "800",
-    lineHeight: 30,
+    lineHeight: 31,
     color: colors.onPrimary,
   },
   dateMonth: {
@@ -193,7 +195,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "600",
     letterSpacing: 0.5,
-    color: "rgba(255, 255, 255, 0.75)",
+    color: "rgba(255, 255, 255, 0.78)",
   },
   flyerInfo: {
     flex: 1,
@@ -210,7 +212,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
   },
   genreText: {
     fontSize: 11,
@@ -223,15 +226,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   statusText: {
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 0.5,
+    ...typography.label,
+    fontSize: 10,
+    letterSpacing: 0.6,
   },
   title: {
-    fontSize: 20,
-    fontWeight: "800",
-    letterSpacing: -0.3,
+    ...typography.cardTitle,
     color: colors.text,
+  },
+  flyerMeta: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.textSecondary,
   },
   description: {
     marginTop: spacing.md,
@@ -249,8 +255,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   metaLabel: {
-    width: 64,
-    fontSize: 12,
+    width: 78,
+    fontSize: 11,
     fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
@@ -268,14 +274,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: "rgba(52, 211, 153, 0.35)",
-    backgroundColor: "rgba(52, 211, 153, 0.08)",
+    backgroundColor: colors.successSoft,
     gap: 2,
   },
   djLabel: {
+    ...typography.label,
     fontSize: 10,
-    fontWeight: "800",
     letterSpacing: 1,
-    color: "#34D399",
+    color: colors.success,
   },
   djName: {
     fontSize: 15,
@@ -288,13 +294,13 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   simulateButton: {
-    minHeight: 44,
+    minHeight: 48,
     marginTop: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
     borderStyle: "dashed",
     borderColor: colors.primaryMuted,
-    backgroundColor: "rgba(168, 85, 247, 0.10)",
+    backgroundColor: colors.primarySoft,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -307,14 +313,14 @@ const styles = StyleSheet.create({
     color: "#D8B4FE",
   },
   simulateHint: {
+    ...typography.label,
     fontSize: 10,
-    fontWeight: "800",
     letterSpacing: 1,
     color: colors.textDisabled,
   },
   actionButton: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 48,
     borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
@@ -329,14 +335,14 @@ const styles = StyleSheet.create({
     color: colors.onPrimary,
   },
   deleteButton: {
-    backgroundColor: "rgba(248, 113, 113, 0.06)",
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
     borderColor: "rgba(248, 113, 113, 0.45)",
   },
   deleteText: {
     fontSize: 15,
     fontWeight: "700",
-    color: "#F87171",
+    color: colors.danger,
   },
   buttonPressed: {
     opacity: 0.75,

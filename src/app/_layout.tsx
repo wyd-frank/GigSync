@@ -37,7 +37,13 @@ function RootNavigator() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
-        headerTitleStyle: { color: colors.text },
+        headerTitleAlign: "center",
+        headerTitleStyle: {
+          color: colors.text,
+          fontSize: 17,
+          fontWeight: "700",
+        },
+        headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.background },
       }}
     >

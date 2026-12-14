@@ -8,6 +8,13 @@ import { colors } from "@/constants/theme";
 import { useGigSync } from "@/context/gigsync-context";
 import type { EventFormValues } from "@/utils/events";
 
+let noticeNonce = 0;
+
+function nextNoticeAt() {
+  noticeNonce += 1;
+  return String(noticeNonce);
+}
+
 export default function CreateEventScreen() {
   const { addEvent } = useGigSync();
   const submittedRef = useRef(false);
@@ -19,7 +26,7 @@ export default function CreateEventScreen() {
     addEvent(values);
     router.dismissTo({
       pathname: "/events",
-      params: { notice: "created", noticeAt: String(Date.now()) },
+      params: { notice: "created", noticeAt: nextNoticeAt() },
     });
   };
 

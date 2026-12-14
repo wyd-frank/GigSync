@@ -13,7 +13,13 @@ import {
   FeedbackToast,
   type FeedbackTone,
 } from "@/components/feedback-banner";
-import { colors, maxContentWidth, radius, spacing } from "@/constants/theme";
+import {
+  colors,
+  maxContentWidth,
+  radius,
+  spacing,
+  typography,
+} from "@/constants/theme";
 import { useGigSync } from "@/context/gigsync-context";
 import type { DjProfile } from "@/types/booking";
 import type { GigEvent } from "@/types/gigsync";
@@ -50,6 +56,11 @@ export default function MyEventsScreen() {
       confirmedDjByEvent.set(request.eventId, request.djName);
     }
   }
+
+  const availableCount = events.filter(
+    (event) => event.status === "available",
+  ).length;
+  const bookedCount = events.length - availableCount;
 
   const pendingDeleteRequestCount = pendingDelete
     ? bookingRequests.filter(
@@ -140,9 +151,11 @@ export default function MyEventsScreen() {
             <Text style={styles.eyebrow}>PROMOTER</Text>
             <Text style={styles.title}>My Events</Text>
             <Text style={styles.subtitle}>
-              {events.length === 1
-                ? "1 event in your lineup."
-                : `${events.length} events in your lineup.`}
+              {events.length === 0
+                ? "Your lineup is empty."
+                : `${events.length} ${
+                    events.length === 1 ? "event" : "events"
+                  } · ${availableCount} available · ${bookedCount} booked`}
             </Text>
           </View>
 
@@ -169,6 +182,9 @@ export default function MyEventsScreen() {
             </View>
           ) : (
             <View style={styles.list}>
+              <Text style={styles.listLabel}>
+                {`Lineup · ${events.length}`}
+              </Text>
               {events.map((event) => (
                 <EventCard
                   key={event.id}
@@ -236,35 +252,41 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   eyebrow: {
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 1,
+    ...typography.eyebrow,
     color: colors.primary,
   },
   title: {
-    fontSize: 28,
-    fontWeight: "800",
-    letterSpacing: -0.5,
+    ...typography.title,
     color: colors.text,
   },
   subtitle: {
-    fontSize: 14,
-    lineHeight: 20,
+    ...typography.body,
     color: colors.textSecondary,
   },
   list: {
     marginTop: spacing.sm,
   },
+  listLabel: {
+    ...typography.label,
+    marginBottom: spacing.sm,
+    color: colors.textSecondary,
+  },
   emptyState: {
     alignItems: "center",
     paddingVertical: spacing.xl,
     paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: colors.border,
   },
   emptyIcon: {
     width: 64,
     height: 64,
     borderRadius: radius.pill,
-    backgroundColor: "rgba(168, 85, 247, 0.14)",
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryMuted,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: spacing.md,

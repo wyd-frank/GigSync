@@ -21,7 +21,9 @@ export function NavCard({ title, description, href }: NavCardProps) {
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.description}>{description}</Text>
         </View>
-        <Text style={styles.chevron}>›</Text>
+        <View style={styles.chevronTile}>
+          <Text style={styles.chevron}>›</Text>
+        </View>
       </Pressable>
     </Link>
   );
@@ -32,7 +34,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    padding: spacing.md,
+    paddingVertical: spacing.md,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.md,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
@@ -40,6 +44,7 @@ const styles = StyleSheet.create({
   },
   cardPressed: {
     backgroundColor: colors.surfaceMuted,
+    borderColor: colors.borderStrong,
   },
   text: {
     flex: 1,
@@ -47,7 +52,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
     color: colors.text,
   },
   description: {
@@ -55,8 +60,20 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: colors.textSecondary,
   },
+  chevronTile: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryMuted,
+  },
   chevron: {
-    fontSize: 24,
+    marginTop: -2,
+    fontSize: 22,
+    fontWeight: "600",
     color: colors.primary,
   },
 });
