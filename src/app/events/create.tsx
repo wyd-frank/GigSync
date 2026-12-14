@@ -1,41 +1,44 @@
-import { Stack } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { router, Stack } from "expo-router";
+import { StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors, spacing } from "@/constants/theme";
+import { EventForm } from "@/components/event-form";
+import { colors } from "@/constants/theme";
+import { useGigSync } from "@/context/gigsync-context";
+import type { EventFormValues } from "@/utils/events";
 
 export default function CreateEventScreen() {
+  const { addEvent } = useGigSync();
+
+  const handleSubmit = (values: EventFormValues) => {
+    addEvent(values);
+    router.replace("/events");
+  };
+
+  const handleCancel = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+
+    router.replace("/events");
+  };
+
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.safeArea} edges={["bottom"]}>
       <Stack.Screen options={{ title: "Create Event" }} />
-      <Text style={styles.title}>Create Event</Text>
-      <Text style={styles.body}>
-        Event management is being built by your teammate. This route is a
-        placeholder for now.
-      </Text>
-    </View>
+      <EventForm
+        submitLabel="Publish Event"
+        onSubmit={handleSubmit}
+        onCancel={handleCancel}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.sm,
-    padding: spacing.lg,
     backgroundColor: colors.background,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "700",
-    textAlign: "center",
-    color: colors.text,
-  },
-  body: {
-    maxWidth: 360,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-    color: colors.textSecondary,
   },
 });

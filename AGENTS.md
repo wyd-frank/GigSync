@@ -46,8 +46,8 @@ GigSync is a DJ booking and event management app for the TECH 3620 hackathon. Th
 
 - **Homepage** (`src/app/index.tsx`): Promote button navigates to the promoter dashboard; the Book button is disabled and labeled "Coming Soon".
 - **Promoter dashboard** (`src/app/dashboard.tsx`): links to Create Event, My Events, Booking Inbox, and Confirmed Bookings.
-- **Routes**: Create Event `/events/create`, My Events `/events`, Booking Inbox `/bookings/inbox`, Confirmed Bookings `/bookings/confirmed`.
-- **Theme**: shared dark background with purple accents in `src/constants/theme.ts`; reusable button and navigation card components live in `src/components/`.
-- **Ownership**: event management and booking management screens are owned by other teammates. Do not overwrite their implementations; placeholder screens are only created when a route does not already exist.
+- **Routes**: Create Event `/events/create`, My Events `/events`, Edit Event `/events/edit/[id]`, Booking Inbox `/bookings/inbox`, Confirmed Bookings `/bookings/confirmed`.
+- **Theme**: shared dark background with purple accents in `src/constants/theme.ts`; reusable button and navigation card components live in `src/components/`. Event-specific UI lives in `event-form.tsx`, `event-card.tsx`, and `confirm-dialog.tsx`.
+- **Ownership**: Event management (`src/app/events.tsx`, `src/app/events/create.tsx`, `src/app/events/edit/[id].tsx`, `src/utils/events.ts`, and the event components) is maintained by the current GigSync owner. Booking management (`src/app/bookings/*`, `src/components/BookingCard.tsx`, and booking types/data) is owned by the booking teammate — do not overwrite that implementation, and preserve booking behavior when touching shared context, theme, or types.
 - **Constraints**: no backend, no authentication, and no unnecessary dependencies. Keep everything compatible with both web and mobile.
 - Run `npx tsc --noEmit` before declaring work done.
